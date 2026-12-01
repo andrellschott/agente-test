@@ -25,7 +25,7 @@ Migrar o marketplace para a organização Lucere = trocar a URL (`andrellschott/
 
 ## MCPs e painel de configuração
 
-`/lcr:painel` sobe um painel LOCAL (só `127.0.0.1`) com menu lateral: aba **MCPs** (formulário por MCP, status configurado/não, testar conexão, adicionar ao `.mcp.json`), **Status** e **Sobre**. Os tokens digitados ficam no `settings.json` **do seu usuário** (`~/.claude/settings.json`, bloco `env`) — nunca no repositório; o `.mcp.json` versionado só tem `${VARIAVEL}`. Depois de salvar, reinicie o `claude`. Detalhes e modelo de segurança: `docs/mcp-painel.md`.
+O painel abre sozinho ao iniciar o claude quando falta configurar algum MCP do projeto (desligar: `LCR_PANEL_AUTO=0`); manualmente: `/lcr:painel`. Ele sobe um painel LOCAL (só `127.0.0.1`) com menu lateral: aba **MCPs** (formulário por MCP, status configurado/não, testar conexão, adicionar ao `.mcp.json`), **Status** e **Sobre**. Os tokens digitados ficam no `settings.json` **do seu usuário** (`~/.claude/settings.json`, bloco `env`) — nunca no repositório; o `.mcp.json` versionado só tem `${VARIAVEL}`. Depois de salvar, reinicie o `claude`. Detalhes e modelo de segurança: `docs/mcp-painel.md`.
 
 ## Por onde começar
 

@@ -36,3 +36,7 @@ Bloco `env` do `settings.json` **do usuário** (`~/.claude/settings.json`, ou `$
 ## Atualizar
 
 `claude plugin marketplace update` e `claude plugin update lcr` (ou aba **Installed** do `/plugin`). Para publicar uma versão: suba o repositório e aumente `version` em `plugins/lcr/.claude-plugin/plugin.json` e no `marketplace.json`.
+
+## Abertura automática
+
+O plugin traz um hook `SessionStart` (`plugins/lcr/hooks/hooks.json`) que roda `lcr_panel.py auto` ao iniciar o claude. Ele abre o painel no navegador **somente** se o `.mcp.json` do projeto tiver algum MCP com variável obrigatória ainda sem valor (no painel ou no ambiente), no máximo uma vez por hora (carimbo de hora em `~/.claude/lcr-panel-auto.json`, sem segredo). Tudo configurado = não abre nada. Desligar: variável de ambiente `LCR_PANEL_AUTO=0`. O hook é silencioso (a saída de hooks entra no contexto do agente) e nunca bloqueia a sessão.

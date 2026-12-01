@@ -588,6 +588,46 @@ def cmd_project_settings(args):
     return 0
 
 
+def cmd_auto(args):
+    """Chamado pelo hook SessionStart: abre o painel so se faltar configurar algum MCP do projeto.
+    Silencioso (a saida de hooks entra no contexto do agente) e sempre sai com 0."""
+    try:
+        if os.environ.get("LCR_PANEL_AUTO") == "0":
+            return 0
+        project = os.path.abspath(args.project)
+        try:
+            servers = read_project_mcp(project).get("mcpServers", {})
+        except ValueError:
+            return 0
+        pending = []
+        for m in load_catalog():
+            if m["id"] in servers and not mcp_state(m, project)["configured"]:
+                pending.append(m["id"])
+        if not pending:
+            return 0
+        state = os.path.join(config_dir(), "lcr-panel-auto.json")  # so um carimbo de hora, sem segredo
+        now = time.time()
+        try:
+            with open(state, encoding="utf-8") as f:
+                if now - json.load(f).get("last", 0) < args.cooldown_minutes * 60:
+                    return 0
+        except (OSError, ValueError):
+            pass
+        os.makedirs(config_dir(), exist_ok=True)
+        with open(state, "w", encoding="utf-8") as f:
+            json.dump({"last": now}, f)
+        cmd = [sys.executable, os.path.abspath(__file__), "--project", project, "--open"]
+        kw = {"stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
+        if os.name == "nt":
+            kw["creationflags"] = 0x00000008 | 0x00000200  # DETACHED_PROCESS | NEW_PROCESS_GROUP
+        else:
+            kw["start_new_session"] = True
+        subprocess.Popen(cmd, **kw)
+    except Exception:
+        pass
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser(description="Painel lcr de MCPs")
     sub = ap.add_subparsers(dest="cmd")
@@ -599,6 +639,9 @@ def main():
     a.add_argument("--mcps", required=True)
     a.add_argument("--windows", action="store_true", help="forca o wrapper cmd /c npx")
     sub.add_parser("mcp-ids")
+    c = sub.add_parser("auto", help="uso do hook SessionStart")
+    c.add_argument("--project", dest="project", default=os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd())
+    c.add_argument("--cooldown-minutes", type=int, default=60)
     b = sub.add_parser("project-settings")
     b.add_argument("--dir", required=True)
     b.add_argument("--repo", required=True)
@@ -606,6 +649,8 @@ def main():
     args = ap.parse_args()
     if args.cmd == "mcp-json":
         sys.exit(cmd_mcp_json(args))
+    if args.cmd == "auto":
+        sys.exit(cmd_auto(args))
     if args.cmd == "mcp-ids":
         sys.exit(cmd_mcp_ids(args))
     if args.cmd == "project-settings":
