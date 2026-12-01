@@ -49,6 +49,7 @@ MANIFEST=(
   "templates/clarification.md"
   "scripts/validate-structure.sh"
   "scripts/new-feature.sh"
+  "scripts/lcr-painel.sh"
   ".github/PULL_REQUEST_TEMPLATE.md"
   ".github/ISSUE_TEMPLATE/demanda.md"
   ".github/workflows/validate-structure.yml"
