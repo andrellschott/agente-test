@@ -43,10 +43,10 @@ O plugin traz um hook `SessionStart` (`plugins/lcr/hooks/hooks.json`) que roda `
 
 ## Abrir o painel ao subir o front (npm)
 
-`scripts/lcr-painel.sh` (copiado pelo `adopt.sh`) localiza o plugin instalado e roda o mesmo `auto`. No `package.json` do projeto:
+`scripts/lcr-painel.js` (copiado pelo `adopt.sh`) localiza o plugin instalado e roda o mesmo `auto`. No `package.json` do projeto:
 
 ```json
-"scripts": { "predev": "bash scripts/lcr-painel.sh", "dev": "..." }
+"scripts": { "predev": "node scripts/lcr-painel.js", "dev": "..." }
 ```
 
 Assim, `npm run dev` abre o painel antes do servidor, só se faltar configurar algum MCP (no máx. 1x/hora; `LCR_PANEL_AUTO=0` desliga). Nunca falha o `npm run dev`.

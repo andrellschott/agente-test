@@ -50,7 +50,7 @@ claude plugin list      # lista superpowers como habilitado
 
 Dentro do `claude`, digite `/lcr` e confirme que aparecem `/lcr:feature`, `/lcr:bug`, `/lcr:modulo`, `/lcr:config-validate` e `/lcr:painel`. Se não aparecerem: `/plugin` → **Marketplaces** → **+ Add marketplace** → `andrellschott/agente-test`, depois **Discover** → `lcr` → Install. Para atualizar: aba **Installed**.
 
-Depois, configure os MCPs: `/lcr:painel` abre o painel local; preencha seus tokens na aba **MCPs** (ficam só no seu usuário), reinicie o `claude` e aprove os servidores. Para o New Relic: `/mcp` → `newrelic` → login no navegador (OAuth).
+Depois, configure os MCPs: `/lcr:painel` abre o painel local; clique em cada MCP e preencha o token no pop-up (ficam só no seu usuário), reinicie o `claude` e aprove os servidores. Para o New Relic: `/mcp` → `newrelic` → login no navegador (OAuth).
 
 > Algo falhou? Rode o setup de novo (é idempotente) e leia o que ele lista como pendente. Se persistir, consulte "Solução de problemas" no `SETUP.md` ou chame o tech lead. Não siga adiante com validação vermelha.
 >
