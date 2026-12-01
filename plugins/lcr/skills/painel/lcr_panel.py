@@ -347,55 +347,53 @@ PAGE = r"""<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta n
 :root{--bg:#f6f7f9;--fg:#1c2330;--mut:#667085;--card:#fff;--bd:#e1e5ea;--pri:#3556d8;--ok:#0f8a4f;--bad:#c0392b;--side:#161b26}
 @media(prefers-color-scheme:dark){:root{--bg:#10131a;--fg:#e6e9ef;--mut:#98a2b3;--card:#1a1f2b;--bd:#2c3342;--pri:#7c97ff;--ok:#38c07a;--bad:#ef7b6e;--side:#0b0e14}}
 *{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,Segoe UI,sans-serif;background:var(--bg);color:var(--fg);display:flex;min-height:100vh}
-nav{width:200px;background:var(--side);color:#cfd6e4;padding:18px 0;flex:none}nav h1{font-size:15px;margin:0 18px 16px;color:#fff}
-nav button{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;padding:10px 18px;font:inherit;cursor:pointer;border-left:3px solid transparent}
-nav button.on{background:#ffffff14;color:#fff;border-left-color:var(--pri)}nav button:hover{background:#ffffff0d}
-main{flex:1;padding:24px;max-width:860px}h2{margin-top:0}.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:16px;margin-bottom:14px}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.grow{flex:1}.badge{font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--bd);color:var(--mut)}
-.badge.ok{color:var(--ok);border-color:var(--ok)}.badge.no{color:var(--bad);border-color:var(--bad)}.mut{color:var(--mut)}
-label{display:block;font-size:12px;color:var(--mut);margin:10px 0 3px}input{width:100%;padding:8px 10px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--fg);font:inherit}
+nav{width:200px;background:var(--side);color:#cfd6e4;padding:18px 0;flex:none;display:flex;flex-direction:column}nav h1{font-size:15px;margin:0 18px 16px;color:#fff}
+nav .item{padding:10px 18px;background:#ffffff14;color:#fff;border-left:3px solid var(--pri)}nav .end{margin-top:auto;padding:0 18px}
+nav .end button{width:100%;background:none;border:1px solid #ffffff2a;color:#cfd6e4;border-radius:6px;padding:7px;font:inherit;cursor:pointer}nav .end button:hover{background:#ffffff0d}
+main{flex:1;padding:24px;max-width:1100px}h2{margin:0 0 6px}.mut{color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:18px}
+.tile{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;cursor:pointer;text-align:left;font:inherit;color:inherit;display:flex;flex-direction:column;gap:8px;min-height:140px;transition:border-color .15s,transform .15s}
+.tile:hover,.tile:focus-visible{border-color:var(--pri);transform:translateY(-1px);outline:none}.tile strong{font-size:15px}
+.tile .d{color:var(--mut);font-size:13px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.tile .row{margin-top:auto}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.badge{font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--bd);color:var(--mut)}
+.badge.ok{color:var(--ok);border-color:var(--ok)}.badge.no{color:var(--bad);border-color:var(--bad)}
+dialog{border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--fg);padding:0;width:min(560px,calc(100vw - 32px))}dialog::backdrop{background:#0009}
+.dh{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--bd)}.dh strong{flex:1;font-size:16px}.x{background:none;border:0;color:var(--mut);font-size:20px;cursor:pointer;line-height:1}
+.db{padding:4px 18px 18px;max-height:70vh;overflow:auto}
+label{display:block;font-size:12px;color:var(--mut);margin:12px 0 3px}input{width:100%;padding:8px 10px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--fg);font:inherit}
 button.b{background:var(--pri);color:#fff;border:0;border-radius:6px;padding:7px 14px;font:inherit;cursor:pointer}button.s{background:none;color:var(--fg);border:1px solid var(--bd)}
-.msg{margin-top:10px;font-size:13px}.msg.ok{color:var(--ok)}.msg.no{color:var(--bad)}pre{background:var(--bg);border:1px solid var(--bd);padding:10px;border-radius:6px;overflow:auto;max-height:340px;font-size:12px}
-details summary{cursor:pointer}small{color:var(--mut)}@media(max-width:640px){body{flex-direction:column}nav{width:auto;display:flex;padding:8px}nav h1{display:none}}
-</style></head><body><nav><h1>lcr · painel</h1><button data-t="mcps" class="on">MCPs</button><button data-t="status">Status</button><button data-t="sobre">Sobre</button></nav>
-<main id="m"></main><script>
+.msg{margin-top:10px;font-size:13px}.msg.ok{color:var(--ok)}.msg.no{color:var(--bad)}small{color:var(--mut)}
+@media(max-width:640px){body{flex-direction:column}nav{width:auto;flex-direction:row;align-items:center;padding:8px}nav h1{margin:0 12px}nav .item{display:none}nav .end{margin:0 0 0 auto}main{padding:16px}}
+</style></head><body><nav><h1>lcr · painel</h1><div class="item">MCPs</div><div class="end"><button id="quit">Encerrar painel</button></div></nav>
+<main id="m"></main><dialog id="dlg"></dialog><script>
 const K=(new URLSearchParams(location.search).get('k'))||sessionStorage.getItem('k')||'';
 try{sessionStorage.setItem('k',K)}catch(e){}history.replaceState(null,'',location.pathname);
 const $=(t,a={},...c)=>{const e=document.createElement(t);for(const k in a){if(k==='class')e.className=a[k];else if(k.startsWith('on'))e[k]=a[k];else e.setAttribute(k,a[k])}for(const x of c.flat())e.append(x);return e};
 async function api(p,b){const r=await fetch(p,{method:b?'POST':'GET',headers:{'X-LCR-Token':K,...(b?{'Content-Type':'application/json'}:{})},body:b?JSON.stringify(b):undefined});
  let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(j.error||('HTTP '+r.status));return j}
-const M=document.getElementById('m');let tab='mcps';
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));render()});
+const M=document.getElementById('m'),D=document.getElementById('dlg');let S=null;
 function msg(el,ok,t){el.className='msg '+(ok?'ok':'no');el.textContent=t}
-async function render(){M.replaceChildren($('p',{class:'mut'},'Carregando...'));
- try{if(tab==='mcps')await rMcps();else if(tab==='status')await rStatus();else rSobre()}catch(e){M.replaceChildren($('p',{class:'msg no'},e.message))}}
-async function rMcps(){const s=await api('/api/state');const out=[$('h2',{},'MCPs do time'),$('p',{class:'mut'},'Os valores ficam no arquivo de configuração do SEU usuário ('+s.settings_path+'), nunca no repositório. Depois de salvar, reinicie o claude.')];
- for(const m of s.mcps){const inputs={};const res=$('div',{class:'msg'});
-  const head=$('div',{class:'row'},$('strong',{class:'grow'},m.title),m.oauth?$('span',{class:'badge'},'OAuth'):$('span',{class:'badge '+(m.configured?'ok':'no')},m.configured?'configurado':'não configurado'),$('span',{class:'badge'},m.in_project?'no .mcp.json do projeto':'fora do .mcp.json'));
-  const f=$('div',{},$('p',{class:'mut'},m.description));if(m.note)f.append($('p',{},m.note));
-  for(const v of m.vars){const i=$('input',{type:v.secret?'password':'text',autocomplete:v.secret?'new-password':'off',spellcheck:'false',placeholder:v.is_set&&(v.secret||!('value' in v))?'•••••••• (já configurado — deixe vazio para manter)':(v.placeholder||v.default||'')});
-   if(!v.secret&&'value' in v)i.value=v.value;inputs[v.name]=i;
-   f.append($('label',{},v.label+(v.required?' *':'')+(v.source==='ambiente'?'  (vem do ambiente do sistema)':'')),i);if(v.help)f.append($('small',{},v.help))}
-  const act=$('div',{class:'row',style:'margin-top:12px'});
-  act.append($('button',{class:'b',onclick:async()=>{const values={};for(const k in inputs)if(inputs[k].value.trim())values[k]=inputs[k].value;
-    try{await api('/api/save',{id:m.id,values});msg(res,true,'Salvo. Reinicie o claude para aplicar.');for(const k in inputs)if(m.vars.find(v=>v.name===k).secret)inputs[k].value='';setTimeout(render,1200)}catch(e){msg(res,false,e.message)}}},'Salvar'));
-  act.append($('button',{class:'b s',onclick:async()=>{msg(res,true,'Testando...');try{const r=await api('/api/test',{id:m.id});msg(res,r.ok,r.msg)}catch(e){msg(res,false,e.message)}}},'Testar conexão'));
-  if(!m.in_project)act.append($('button',{class:'b s',onclick:async()=>{try{const r=await api('/api/enable',{id:m.id});msg(res,true,r.added?'Adicionado ao .mcp.json do projeto (sem credenciais).':'Já estava no .mcp.json.');setTimeout(render,1200)}catch(e){msg(res,false,e.message)}}},'Adicionar ao .mcp.json'));
-  if(m.vars.some(v=>v.is_set&&v.source==='painel'))act.append($('button',{class:'b s',onclick:async()=>{if(!confirm('Remover os valores salvos de '+m.title+'?'))return;try{await api('/api/save',{id:m.id,values:{},clear:m.vars.map(v=>v.name)});render()}catch(e){msg(res,false,e.message)}}},'Limpar'));
-  f.append(act,res);out.push($('div',{class:'card'},head,f))}
- M.replaceChildren(...out)}
-async function rStatus(){const s=await api('/api/status');const li=(ok,t)=>$('li',{},(ok?'✅ ':'❌ ')+t);const out=$('div',{});
- out.append($('h2',{},'Status'),$('div',{class:'card'},$('strong',{},'Ferramentas'),$('ul',{},...Object.entries(s.tools).map(([k,v])=>li(v,k)))));
- out.append($('div',{class:'card'},$('strong',{},'Projeto'),$('p',{class:'mut'},s.project),$('ul',{},
-  li(s.project_mcp_servers!==null&&s.project_mcp_servers.length>0,'.mcp.json: '+(s.project_mcp_servers===null?'inválido':(s.project_mcp_servers.join(', ')||'ausente/vazio'))),
-  li(s.project_plugin_enabled===true,'plugin lcr habilitado em .claude/settings.json'),
-  li(s.settings_exists,'configuração do usuário: '+s.settings_path+(s.settings_perm?' (permissão '+s.settings_perm+')':'')))));
- const pre=$('pre',{},'');const b=$('button',{class:'b',onclick:async()=>{pre.textContent='Rodando...';const r=await api('/api/validate',{});pre.textContent=r.output}},'Rodar validação de estrutura');
- out.append($('div',{class:'card'},$('strong',{},'Validação (scripts/validate-structure.sh)'),$('p',{},b),pre));M.replaceChildren(out)}
-function rSobre(){M.replaceChildren($('h2',{},'Sobre'),$('div',{class:'card'},$('p',{},'Painel lcr — configuração local dos MCPs do time.'),
- $('ul',{},$('li',{},'Servidor local somente em 127.0.0.1; exige o segredo de sessão da URL de abertura.'),$('li',{},'Tokens ficam no bloco env do settings.json do seu usuário, com permissão restrita; nunca no repositório.'),
- $('li',{},'Os .mcp.json versionados só referenciam ${VARIAVEL}.'),$('li',{},'Atenção: variáveis do env ficam visíveis aos processos que o claude executa (ex.: comandos de shell). Use tokens com o mínimo de permissão.')),
- $('p',{},$('button',{class:'b s',onclick:async()=>{await api('/api/quit',{});document.body.textContent='Painel encerrado. Pode fechar esta aba.'}},'Encerrar painel'))))}
+function badges(m){return [m.oauth?$('span',{class:'badge'},'OAuth'):$('span',{class:'badge '+(m.configured?'ok':'no')},m.configured?'configurado':'não configurado'),$('span',{class:'badge'},m.in_project?'no .mcp.json':'fora do .mcp.json')]}
+async function render(keep,note){try{S=await api('/api/state')}catch(e){M.replaceChildren($('p',{class:'msg no'},e.message));return}
+ M.replaceChildren($('h2',{},'MCPs do time'),$('p',{class:'mut'},'Clique em um MCP para configurar. Os valores ficam no arquivo do SEU usuário ('+S.settings_path+'), nunca no repositório. Depois de salvar, reinicie o claude.'),
+  $('div',{class:'grid'},...S.mcps.map(m=>$('button',{class:'tile',onclick:()=>openMcp(m.id)},$('strong',{},m.title),$('div',{class:'d'},m.description),$('div',{class:'row'},...badges(m))))));
+ if(keep&&D.open)openMcp(keep,note)}
+function openMcp(id,note){const m=S.mcps.find(x=>x.id===id);const inputs={};const res=$('div',{class:'msg'});
+ const body=$('div',{class:'db'},$('p',{class:'mut'},m.description));if(m.note)body.append($('p',{},m.note));
+ for(const v of m.vars){const i=$('input',{type:v.secret?'password':'text',autocomplete:v.secret?'new-password':'off',spellcheck:'false',placeholder:v.is_set&&(v.secret||!('value' in v))?'•••••••• (já configurado — deixe vazio para manter)':(v.placeholder||v.default||'')});
+  if(!v.secret&&'value' in v)i.value=v.value;inputs[v.name]=i;
+  body.append($('label',{},v.label+(v.required?' *':'')+(v.source==='ambiente'?'  (vem do ambiente do sistema)':'')),i);if(v.help)body.append($('small',{},v.help))}
+ const act=$('div',{class:'row',style:'margin-top:16px'});
+ act.append($('button',{class:'b',onclick:async()=>{const values={};for(const k in inputs)if(inputs[k].value.trim())values[k]=inputs[k].value;
+   try{await api('/api/save',{id:m.id,values});for(const k in inputs)if(m.vars.find(v=>v.name===k).secret)inputs[k].value='';await render(m.id,'Salvo. Reinicie o claude para aplicar.')}catch(e){msg(res,false,e.message)}}},'Salvar'));
+ act.append($('button',{class:'b s',onclick:async()=>{msg(res,true,'Testando...');try{const r=await api('/api/test',{id:m.id});msg(res,r.ok,r.msg)}catch(e){msg(res,false,e.message)}}},'Testar conexão'));
+ if(!m.in_project)act.append($('button',{class:'b s',onclick:async()=>{try{const r=await api('/api/enable',{id:m.id});await render(m.id,r.added?'Adicionado ao .mcp.json do projeto (sem credenciais).':'Já estava no .mcp.json.')}catch(e){msg(res,false,e.message)}}},'Adicionar ao .mcp.json'));
+ if(m.vars.some(v=>v.is_set&&v.source==='painel'))act.append($('button',{class:'b s',onclick:async()=>{if(!confirm('Remover os valores salvos de '+m.title+'?'))return;try{await api('/api/save',{id:m.id,values:{},clear:m.vars.map(v=>v.name)});await render(m.id,'Valores removidos.')}catch(e){msg(res,false,e.message)}}},'Limpar'));
+ body.append(act,res);if(note)msg(res,true,note);
+ D.replaceChildren($('div',{class:'dh'},$('strong',{},m.title),...badges(m),$('button',{class:'x',title:'Fechar',onclick:()=>D.close()},'×')),body);
+ if(!D.open){D.showModal();const first=body.querySelector('input');if(first)first.focus()}}
+D.addEventListener('click',e=>{if(e.target===D)D.close()});
+document.getElementById('quit').onclick=async()=>{if(!confirm('Encerrar o painel?'))return;try{await api('/api/quit',{})}catch(e){}document.body.textContent='Painel encerrado. Pode fechar esta aba.'};
 render();</script></body></html>"""
 
 
