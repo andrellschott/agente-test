@@ -147,11 +147,16 @@ agentic-template/
 ├── scripts/
 │   ├── validate-structure.sh     ← valida a estrutura (local e no CI)
 │   └── new-feature.sh            ← cria specs/NNN-nome/ já com templates
-├── .claude/
-│   └── skills/                   ← comandos orquestradores no Claude Code
-│       ├── feature/SKILL.md      ← /feature: triagem + trilha 2/3 completa com gates
-│       ├── bug/SKILL.md          ← /bug: trilha 1
-│       └── modulo/SKILL.md       ← /modulo: trilha 4 (decomposição, sem código)
+├── .claude-plugin/marketplace.json   ← marketplace `lucere-agentic` (instalação/atualização do plugin)
+├── plugins/lcr/                  ← plugin `lcr` (comandos orquestradores no Claude Code)
+│   ├── .claude-plugin/plugin.json
+│   └── skills/
+│       ├── feature/SKILL.md      ← /lcr:feature: triagem + trilha 2/3 completa com gates
+│       ├── bug/SKILL.md          ← /lcr:bug: trilha 1
+│       ├── modulo/SKILL.md       ← /lcr:modulo: trilha 4 (decomposição, sem código)
+│       ├── config-validate/SKILL.md ← /lcr:config-validate: roda a validação e explica os erros
+│       └── painel/               ← /lcr:painel: painel local de MCPs (lcr_panel.py + catalog.json)
+(no projeto adotado: .claude/settings.json declara marketplace e plugins; .mcp.json lista os MCPs sem credenciais)
 └── .github/
     ├── PULL_REQUEST_TEMPLATE.md  ← evidências obrigatórias
     ├── ISSUE_TEMPLATE/demanda.md ← formulário com triagem de trilha embutida
@@ -236,7 +241,7 @@ Deve terminar com `ESTRUTURA OK`. Só libere o repositório para o time depois d
 
 Antes de liberar para o time, execute você mesmo, de ponta a ponta, a feature-exemplo do kit: **"Favoritar itens"** (Trilha 2 — genérica de propósito: serve para qualquer domínio; troque "item" pela entidade do seu sistema).
 
-> Atalho: com o template instanciado, todo esse ciclo pode ser disparado com um único comando — `/feature "Favoritar itens: usuários autenticados podem marcar itens…"` — que faz a triagem e orquestra as etapas abaixo, parando nos gates para a sua aprovação. Rode o piloto uma vez no modo manual (abaixo) para aprender o processo, e use `/feature` no dia a dia.
+> Atalho: com o template instanciado, todo esse ciclo pode ser disparado com um único comando — `/lcr:feature "Favoritar itens: usuários autenticados podem marcar itens…"` — que faz a triagem e orquestra as etapas abaixo, parando nos gates para a sua aprovação. Rode o piloto uma vez no modo manual (abaixo) para aprender o processo, e use `/lcr:feature` no dia a dia.
 
 O passo a passo completo, com os prompts prontos para copiar, está em `specs/000-exemplo-favoritar-itens/` e resumido aqui:
 

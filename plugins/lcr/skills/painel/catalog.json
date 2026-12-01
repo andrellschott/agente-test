@@ -1,0 +1,132 @@
+{
+  "_comment": "Catalogo de MCPs do kit. Fonte unica: usado pelo painel (lcr_panel.py) e pelo setup.sh. NUNCA coloque credenciais aqui: use ${VARIAVEL}; os valores ficam no settings.json do USUARIO (env), gravados pelo painel.",
+  "mcps": [
+    {
+      "id": "github",
+      "title": "GitHub",
+      "description": "Repositorios, issues e PRs do GitHub (servidor remoto oficial).",
+      "kind": "http",
+      "server": {
+        "type": "http",
+        "url": "https://api.githubcopilot.com/mcp/",
+        "headers": { "Authorization": "Bearer ${GITHUB_PERSONAL_ACCESS_TOKEN}" }
+      },
+      "vars": [
+        {
+          "name": "GITHUB_PERSONAL_ACCESS_TOKEN",
+          "label": "Personal Access Token",
+          "secret": true,
+          "required": true,
+          "placeholder": "github_pat_...",
+          "help": "Crie um token fine-grained em GitHub > Settings > Developer settings, so com os repositorios necessarios."
+        }
+      ],
+      "test": { "type": "http-get", "url": "https://api.github.com/user", "auth_header": "Authorization", "auth_prefix": "Bearer ", "var": "GITHUB_PERSONAL_ACCESS_TOKEN" }
+    },
+    {
+      "id": "azure-devops",
+      "title": "Azure DevOps",
+      "description": "Codigo, work items (cards), boards e pipelines. Servidor local @azure-devops/mcp (Node 20+), autenticacao por PAT.",
+      "kind": "stdio",
+      "server": {
+        "command": "npx",
+        "args": ["-y", "@azure-devops/mcp@2.11.1", "${AZDO_ORG}", "--authentication", "pat"],
+        "env": { "PERSONAL_ACCESS_TOKEN": "${AZDO_PAT_B64}" }
+      },
+      "vars": [
+        {
+          "name": "AZDO_ORG",
+          "label": "Organizacao",
+          "secret": false,
+          "required": true,
+          "placeholder": "minha-org (de dev.azure.com/minha-org)"
+        },
+        {
+          "name": "AZDO_PAT_B64",
+          "label": "Personal Access Token",
+          "secret": true,
+          "required": true,
+          "encode": "azdo-pat",
+          "placeholder": "cole o PAT (o painel codifica no formato exigido)",
+          "help": "Azure DevOps > User settings > Personal access tokens. Escopos minimos: Code (Read), Work Items (Read). O painel grava o valor em base64 de 'lcr:<PAT>', formato exigido pelo servidor."
+        }
+      ],
+      "test": { "type": "tcp", "host": "dev.azure.com", "port": 443 }
+    },
+    {
+      "id": "newrelic",
+      "title": "New Relic",
+      "description": "Observabilidade (servidor remoto oficial). Autenticacao por OAuth: sem token para guardar.",
+      "kind": "http",
+      "server": {
+        "type": "http",
+        "url": "${LCR_NEWRELIC_URL:-https://mcp.newrelic.com/mcp/}"
+      },
+      "vars": [
+        {
+          "name": "LCR_NEWRELIC_URL",
+          "label": "URL do servidor (regiao)",
+          "secret": false,
+          "required": false,
+          "default": "https://mcp.newrelic.com/mcp/",
+          "placeholder": "EU: https://mcp.eu.newrelic.com/mcp/",
+          "help": "Padrao: EUA. EU: https://mcp.eu.newrelic.com/mcp/ — JP: https://mcp.jp.newrelic.com/mcp/."
+        }
+      ],
+      "oauth": true,
+      "note": "Sem token: dentro do claude rode /mcp, selecione 'newrelic' e conclua o login no navegador (a doc do New Relic orienta usar so OAuth com Claude Code).",
+      "test": { "type": "tcp", "host": "mcp.newrelic.com", "port": 443 }
+    },
+    {
+      "id": "sqlserver",
+      "title": "SQL Server (somente leitura)",
+      "description": "Consultas ao SQL Server via @connorbritain/mssql-mcp-server com READONLY=true. Use um login SQL que so tenha SELECT (db_datareader): essa e a garantia real.",
+      "kind": "stdio",
+      "server": {
+        "command": "npx",
+        "args": ["-y", "@connorbritain/mssql-mcp-server@0.7.0"],
+        "env": {
+          "READONLY": "true",
+          "SQL_AUTH_MODE": "sql",
+          "SERVER_NAME": "${LCR_MSSQL_SERVER}",
+          "DATABASE_NAME": "${LCR_MSSQL_DATABASE}",
+          "SQL_PORT": "${LCR_MSSQL_PORT:-1433}",
+          "SQL_USERNAME": "${LCR_MSSQL_USER}",
+          "SQL_PASSWORD": "${LCR_MSSQL_PASSWORD}",
+          "TRUST_SERVER_CERTIFICATE": "${LCR_MSSQL_TRUST_CERT:-false}"
+        }
+      },
+      "vars": [
+        { "name": "LCR_MSSQL_SERVER", "label": "Servidor", "secret": false, "required": true, "placeholder": "host ou IP" },
+        { "name": "LCR_MSSQL_PORT", "label": "Porta", "secret": false, "required": false, "default": "1433" },
+        { "name": "LCR_MSSQL_DATABASE", "label": "Banco", "secret": false, "required": true },
+        { "name": "LCR_MSSQL_USER", "label": "Usuario (so SELECT)", "secret": false, "required": true },
+        { "name": "LCR_MSSQL_PASSWORD", "label": "Senha", "secret": true, "required": true },
+        { "name": "LCR_MSSQL_TRUST_CERT", "label": "Confiar no certificado (true/false)", "secret": false, "required": false, "default": "false", "help": "true so para ambientes de desenvolvimento com certificado autoassinado." }
+      ],
+      "test": { "type": "tcp", "host_var": "LCR_MSSQL_SERVER", "port_var": "LCR_MSSQL_PORT", "port_default": 1433 }
+    },
+    {
+      "id": "postgres",
+      "title": "PostgreSQL (somente leitura)",
+      "description": "Consultas ao PostgreSQL via postgres-mcp em modo restrito (somente leitura). Use um usuario do banco so com SELECT.",
+      "kind": "stdio",
+      "server": {
+        "command": "uvx",
+        "args": ["postgres-mcp==0.3.0", "--access-mode=restricted"],
+        "env": { "DATABASE_URI": "${LCR_POSTGRES_URI}" }
+      },
+      "vars": [
+        {
+          "name": "LCR_POSTGRES_URI",
+          "label": "String de conexao",
+          "secret": true,
+          "required": true,
+          "placeholder": "postgresql://usuario:senha@host:5432/banco",
+          "help": "Contem a senha, por isso e tratada como segredo."
+        }
+      ],
+      "test": { "type": "tcp", "uri_var": "LCR_POSTGRES_URI", "port_default": 5432 }
+    }
+  ]
+}

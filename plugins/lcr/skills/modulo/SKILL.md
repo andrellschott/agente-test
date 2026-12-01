@@ -4,7 +4,7 @@ argument-hint: "nome e objetivo do módulo"
 disable-model-invocation: true
 ---
 
-# /modulo — Trilha 4 (decomposição de módulo)
+# /lcr:modulo — Trilha 4 (decomposição de módulo)
 
 Conduza a demanda abaixo pela Trilha 4 do `docs/agentic-manual.md`. Regra central: **módulo não se implementa — módulo se decompõe. Nesta skill você não escreve nenhuma linha de código de produção.**
 
@@ -34,7 +34,7 @@ Crie `docs/product/<modulo>/` e produza, perguntando ao usuário o que não esti
 
 ## Etapa 4 — Handoff
 
-Para cada feature aprovada, o desenvolvimento acontece via `/feature F00x — <descrição>` (uma por vez até CONVERGED; specs podem ser preparadas à frente, implementação não — limite de WIP). Atualize o status no `roadmap.md` a cada entrega (✅ / 🔄 / ⏳).
+Para cada feature aprovada, o desenvolvimento acontece via `/lcr:feature F00x — <descrição>` (uma por vez até CONVERGED; specs podem ser preparadas à frente, implementação não — limite de WIP). Atualize o status no `roadmap.md` a cada entrega (✅ / 🔄 / ⏳).
 
 ## Ao final
 

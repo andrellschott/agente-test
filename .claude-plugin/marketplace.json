@@ -1,0 +1,14 @@
+{
+  "name": "lucere-agentic",
+  "owner": { "name": "Lucere" },
+  "metadata": { "description": "Kit agentic da Lucere: processo de desenvolvimento orientado a spec com Claude Code." },
+  "plugins": [
+    {
+      "name": "lcr",
+      "source": "./plugins/lcr",
+      "description": "Comandos lcr:bug, lcr:feature, lcr:modulo, lcr:config-validate e lcr:painel.",
+      "version": "0.1.0",
+      "category": "development"
+    }
+  ]
+}

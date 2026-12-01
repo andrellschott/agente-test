@@ -32,11 +32,26 @@ require_file "templates/example-mapping.md"
 require_file "templates/clarification.md"
 require_file "templates/constitution-seed.md"
 require_file ".github/PULL_REQUEST_TEMPLATE.md"
-require_file ".claude/skills/feature/SKILL.md"
-require_file ".claude/skills/bug/SKILL.md"
-require_file ".claude/skills/modulo/SKILL.md"
 require_dir  "specs"
 require_dir  "docs/adr"
+
+echo
+echo "-- Comandos lcr (plugin) --"
+if [ "$MODE" = "kit" ]; then
+  require_file ".claude-plugin/marketplace.json"
+  require_file "plugins/lcr/.claude-plugin/plugin.json"
+  for s in bug feature modulo config-validate painel; do
+    require_file "plugins/lcr/skills/$s/SKILL.md"
+  done
+  require_file "plugins/lcr/skills/painel/lcr_panel.py"
+  require_file "plugins/lcr/skills/painel/catalog.json"
+else
+  if [ -f ".claude/settings.json" ] && grep -q '"lcr@' .claude/settings.json; then
+    ok ".claude/settings.json declara o plugin lcr (marketplace do kit)"
+  else
+    err "plugin lcr não declarado em .claude/settings.json — rode o setup.sh ou: claude plugin marketplace add andrellschott/agente-test && claude plugin install lcr@lucere-agentic"
+  fi
+fi
 
 echo
 echo "-- CLAUDE.md aponta para o processo --"
