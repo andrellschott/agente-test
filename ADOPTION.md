@@ -1,7 +1,7 @@
 # ADOPTION — Aplicar Agentic Development num projeto existente
 
 **Público:** quem vai conduzir a adoção num repositório que já existe (tech lead ou dev sênior do projeto).
-**Resultado:** ao final, o projeto tem a estrutura agentic completa, validada por script e por CI, e os comandos `/feature`, `/bug` e `/modulo` funcionando no Claude Code.
+**Resultado:** ao final, o projeto tem a estrutura agentic completa, validada por script e por CI, e os comandos `/lcr:feature`, `/lcr:bug` e `/lcr:modulo` funcionando no Claude Code.
 **Tempo estimado:** meio dia a 1 dia (a maior parte no protocolo brownfield, não nas ferramentas).
 
 Este manual é **autocontido**: inclui a instalação das ferramentas do zero. Se sua máquina já passou pelo setup, pule direto para o Passo 3.
@@ -114,7 +114,7 @@ git checkout -b adota-agentic
 ~/agentic-template/scripts/adopt.sh .
 ```
 
-O script copia os arquivos do processo (manual, templates, skills `/feature`·`/bug`·`/modulo`, scripts, CI, feature-exemplo) e **nunca sobrescreve**: o que já existir no projeto é pulado e listado no final como colisão, com instrução de merge. As colisões típicas:
+Os comandos `/lcr:feature`·`/lcr:bug`·`/lcr:modulo`·`/lcr:config-validate`·`/lcr:painel` NÃO são copiados: vêm do plugin `lcr`, instalado do marketplace do kit (`claude plugin marketplace add andrellschott/agente-test` + `claude plugin install lcr@lucere-agentic`; o `setup.sh` faz isso e declara o plugin em `.claude/settings.json`). O script copia os arquivos do processo (manual, templates, scripts, CI, feature-exemplo) e **nunca sobrescreve**: o que já existir no projeto é pulado e listado no final como colisão, com instrução de merge. As colisões típicas:
 
 | Colisão | O que fazer |
 |---|---|
@@ -175,8 +175,8 @@ Corrija até `ESTRUTURA OK` (o script aponta exatamente o que falta — constitu
 
 As **2–3 primeiras demandas** agentic neste repo devem ser Trilha 1 ou 2, em áreas bem cobertas por testes:
 
-1. Comece com um `/bug` real pequeno — observe se o agente reproduz com teste antes de corrigir e se respeita os padrões do projeto.
-2. Depois uma `/feature` Trilha 2 pequena — observe a triagem, o clarify e o converge.
+1. Comece com um `/lcr:bug` real pequeno — observe se o agente reproduz com teste antes de corrigir e se respeita os padrões do projeto.
+2. Depois uma `/lcr:feature` Trilha 2 pequena — observe a triagem, o clarify e o converge.
 3. Só depois disso libere Trilha 3 no repositório.
 
 O que o agente errar nessas demandas é sinal de regra faltando na constitution ou contexto faltando no overview — corrija os artefatos, não apenas o resultado.

@@ -10,7 +10,22 @@ Na raiz do projeto (novo ou existente):
 curl -fsSL https://raw.githubusercontent.com/andrellschott/agente-test/main/setup.sh | bash
 ```
 
-Instala o que faltar (uv, Claude Code, Spec Kit, Superpowers), roda `specify init`, copia o kit sem sobrescrever nada, faz merge do `CLAUDE.md`, instala a constitution e valida. No fim lista só o que depende de decisão humana. Cria também um `.mcp.json` versionado (padrão: GitHub; escolha com `--mcp`, sem credenciais no arquivo). O modo é automático: repo sem o kit = adoção completa; repo já adotado = modo dev (instala só as ferramentas da máquina e mostra o onboarding). Detalhes: `./setup.sh --help`. Os guias abaixo continuam valendo como referência do que o script faz.
+Instala o que faltar (uv, Claude Code, Spec Kit, Superpowers e o **plugin `lcr`**, via marketplace do kit), roda `specify init`, copia o kit sem sobrescrever nada, faz merge do `CLAUDE.md`, instala a constitution e valida. No fim lista só o que depende de decisão humana. Cria também o `.mcp.json` versionado (GitHub, Azure DevOps, New Relic, SQL Server e PostgreSQL somente leitura; escolha com `--mcp`; sem credenciais no arquivo) e o `.claude/settings.json` do projeto, que declara o marketplace e os plugins para o time herdar. O modo é automático: repo sem o kit = adoção completa; repo já adotado = modo dev (instala só as ferramentas da máquina e mostra o onboarding). Detalhes: `./setup.sh --help`. Os guias abaixo continuam valendo como referência do que o script faz.
+
+### Instalar o plugin `lcr` pelo painel do Claude Code (marketplace)
+
+Os comandos `lcr:*` vêm de um plugin num marketplace do Claude Code (este próprio repositório):
+
+1. No `claude`: `/plugin` → aba **Marketplaces** → **+ Add marketplace** → `andrellschott/agente-test`
+   (ou direto: `/plugin marketplace add andrellschott/agente-test`).
+2. Aba **Discover** → `lcr` → **Install**.
+3. **Atualizar:** aba **Installed** → `lcr` → update (ou `claude plugin marketplace update` + `claude plugin update lcr`). Quem publica uma versão nova sobe o repo e aumenta o `version` em `plugins/lcr/.claude-plugin/plugin.json`.
+
+Migrar o marketplace para a organização Lucere = trocar a URL (`andrellschott/agente-test` → `org/repo`) e a variável `AGENTIC_MARKETPLACE` do `setup.sh`; o nome do marketplace (`lucere-agentic`) e do plugin (`lcr`) não mudam.
+
+## MCPs e painel de configuração
+
+`/lcr:painel` sobe um painel LOCAL (só `127.0.0.1`) com menu lateral: aba **MCPs** (formulário por MCP, status configurado/não, testar conexão, adicionar ao `.mcp.json`), **Status** e **Sobre**. Os tokens digitados ficam no `settings.json` **do seu usuário** (`~/.claude/settings.json`, bloco `env`) — nunca no repositório; o `.mcp.json` versionado só tem `${VARIAVEL}`. Depois de salvar, reinicie o `claude`. Detalhes e modelo de segurança: `docs/mcp-painel.md`.
 
 ## Por onde começar
 
@@ -37,12 +52,14 @@ cp templates/constitution-seed.md .specify/memory/constitution.md
 
 ## Comandos do dia a dia
 
-Dentro do Claude Code, a metodologia inteira é orquestrada por três comandos (skills em `.claude/skills/`):
+Dentro do Claude Code, a metodologia inteira é orquestrada por cinco comandos (skills do plugin `lcr`, em `plugins/lcr/skills/`):
 
 ```
-/feature "descrição da demanda"    # triagem + trilha 2/3 de ponta a ponta, parando nos gates humanos
-/bug "descrição + reprodução"      # trilha 1: reproduzir com teste → causa raiz → corrigir → PR
-/modulo "nome e objetivo"          # trilha 4: decomposição completa, sem implementar nada
+/lcr:feature "descrição da demanda"    # triagem + trilha 2/3 de ponta a ponta, parando nos gates humanos
+/lcr:bug "descrição + reprodução"      # trilha 1: reproduzir com teste → causa raiz → corrigir → PR
+/lcr:modulo "nome e objetivo"          # trilha 4: decomposição completa, sem implementar nada
+/lcr:config-validate                  # roda ./scripts/validate-structure.sh e explica cada erro
+/lcr:painel                           # painel local para configurar os MCPs (tokens fora do repo)
 ```
 
 No terminal:

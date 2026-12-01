@@ -48,7 +48,9 @@ claude plugin list      # lista superpowers como habilitado
 ./scripts/validate-structure.sh    # termina com ESTRUTURA OK
 ```
 
-Dentro do `claude`, digite `/` e confirme que aparecem `/feature`, `/bug` e `/modulo`.
+Dentro do `claude`, digite `/lcr` e confirme que aparecem `/lcr:feature`, `/lcr:bug`, `/lcr:modulo`, `/lcr:config-validate` e `/lcr:painel`. Se não aparecerem: `/plugin` → **Marketplaces** → **+ Add marketplace** → `andrellschott/agente-test`, depois **Discover** → `lcr` → Install. Para atualizar: aba **Installed**.
+
+Depois, configure os MCPs: `/lcr:painel` abre o painel local; preencha seus tokens na aba **MCPs** (ficam só no seu usuário), reinicie o `claude` e aprove os servidores. Para o New Relic: `/mcp` → `newrelic` → login no navegador (OAuth).
 
 > Algo falhou? Rode o setup de novo (é idempotente) e leia o que ele lista como pendente. Se persistir, consulte "Solução de problemas" no `SETUP.md` ou chame o tech lead. Não siga adiante com validação vermelha.
 >
@@ -71,9 +73,9 @@ Leia `specs/000-exemplo-favoritar-itens/spec.md` de ponta a ponta — é o seu g
 
 | Situação | Comando no `claude` |
 |---|---|
-| Bug ou ajuste pequeno | `/bug "descrição + como reproduzir"` |
-| Feature | `/feature "descrição"` — ele propõe a trilha e **para para você confirmar** |
-| Módulo inteiro | `/modulo "nome e objetivo"` — só decompõe, não implementa |
+| Bug ou ajuste pequeno | `/lcr:bug "descrição + como reproduzir"` |
+| Feature | `/lcr:feature "descrição"` — ele propõe a trilha e **para para você confirmar** |
+| Módulo inteiro | `/lcr:modulo "nome e objetivo"` — só decompõe, não implementa |
 
 Chamar um comando **sem descrição** é seguro: o agente pede o que falta em vez de inventar.
 
@@ -81,7 +83,7 @@ Chamar um comando **sem descrição** é seguro: o agente pede o que falta em ve
 
 ## Passo 3 — Exercício guiado A: Trilha 2 (≈ meio dia)
 
-Você vai refazer a feature-exemplo **Favoritar itens** no repo de treino, do zero, usando o processo real. Os prompts prontos estão em `SETUP.md`, Fase D. Nesta primeira vez faça **etapa por etapa** para aprender; no dia a dia o `/feature` conduz tudo isso e para nos mesmos gates.
+Você vai refazer a feature-exemplo **Favoritar itens** no repo de treino, do zero, usando o processo real. Os prompts prontos estão em `SETUP.md`, Fase D. Nesta primeira vez faça **etapa por etapa** para aprender; no dia a dia o `/lcr:feature` conduz tudo isso e para nos mesmos gates.
 
 1. `claude` na raiz do repo
 2. `/speckit-specify` com a descrição da feature (copie do SETUP.md, Fase D1)
@@ -96,7 +98,7 @@ Você vai refazer a feature-exemplo **Favoritar itens** no repo de treino, do ze
 
 ## Passo 4 — Exercício guiado B: Trilha 1 (≈ 1–2 h)
 
-O tech lead vai introduzir (ou apontar) um bug no repo de treino. Conduza com o comando `/bug "descrição + como reproduzir"` e confira que o agente:
+O tech lead vai introduzir (ou apontar) um bug no repo de treino. Conduza com o comando `/lcr:bug "descrição + como reproduzir"` e confira que o agente:
 
 1. **Reproduz o bug com um teste automatizado que falhe** — antes de qualquer correção
 2. Apresenta a **causa raiz** por escrito

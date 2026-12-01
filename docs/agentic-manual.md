@@ -564,7 +564,7 @@ ADR-00X
 
 **Fase 2 — Qualidade (semanas 3–5).** Adicione cenários de aceite executáveis, pirâmide de testes e o loop de converge. Rode **uma feature de Trilha 3** (candidata ideal: autenticação/autorização — complexa o bastante para exercitar todas as camadas, mas bem delimitada).
 
-**Fase 3 — Ferramentas (semanas 6–8).** Conecte MCP/conectores (repositório, banco de dev, issues, nuvem) **com a política de permissões da seção 10**. Expanda para o time todo; faça a primeira retro do processo e ajuste as trilhas.
+**Fase 3 — Ferramentas (semanas 6–8).** Conecte MCP/conectores (repositório, banco de dev, issues, nuvem) **com a política de permissões da seção 10**. Expanda para o time todo; faça a primeira retro do processo e ajuste as trilhas. Catálogo de MCPs do time, painel de tokens e modelo de segurança: `docs/mcp-painel.md` (comando `/lcr:painel`).
 
 **Fase 4 — Escala (a partir da semana 9).** Primeiro módulo completo pela Trilha 4 (piloto sugerido: um domínio conhecido do time). Automatize a sequência de comandos em workflow **mantendo os checkpoints humanos**. Só então considere subagentes especializados por papel.
 

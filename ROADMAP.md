@@ -8,7 +8,7 @@ Este arquivo é versionado para o futuro não se perder: registra em que estági
 
 ## Horizonte 1 — Adoção (processo manual assistido) `🔄`
 
-O que já existe neste kit: manual com 4 trilhas, constitution-seed, templates, feature-exemplo, comandos `/feature` `/bug` `/modulo`, validação de estrutura no CI.
+O que já existe neste kit: manual com 4 trilhas, constitution-seed, templates, feature-exemplo, comandos `/lcr:feature` `/lcr:bug` `/lcr:modulo`, validação de estrutura no CI.
 
 - [ ] Fases A–E do `SETUP.md` executadas (ferramentas, template no Git corporativo, branch protection, piloto, rollout)
 - [ ] Repo de treino criado e todos os devs habilitados pelo `ONBOARDING.md`
@@ -28,7 +28,7 @@ O que já existe neste kit: manual com 4 trilhas, constitution-seed, templates, 
 
 ## Horizonte 3 — Automação com Spec Kit Workflows `⏳`  ← **NÃO ESQUECER**
 
-Substituir a digitação manual da sequência `/speckit.*` (hoje orquestrada pelas skills `/feature`, `/bug`, `/modulo`) por **workflows compostos do Spec Kit** — sequências declarativas com etapas, condições, loops e **checkpoints humanos com pause/resume**.
+Substituir a digitação manual da sequência `/speckit.*` (hoje orquestrada pelas skills `/lcr:feature`, `/lcr:bug`, `/lcr:modulo`) por **workflows compostos do Spec Kit** — sequências declarativas com etapas, condições, loops e **checkpoints humanos com pause/resume**.
 
 Passos quando chegar aqui:
 
@@ -39,7 +39,7 @@ Passos quando chegar aqui:
       `wf-trilha3`: + example mapping, gherkin, ADR/checkpoint(arquitetura), checkpoint(security), checklist, analyze/checkpoint
 - [ ] **Regra inegociável:** todo gate humano das skills vira checkpoint humano no workflow — automatizar etapas, nunca aprovações
 - [ ] Rodar o piloto do workflow na feature-exemplo (`specs/000-exemplo-favoritar-itens`) no repo de treino, comparando com o resultado do fluxo manual
-- [ ] Atualizar as skills `/feature`/`/bug`/`/modulo` para invocarem os workflows (elas viram o "front-end" da triagem; o workflow executa a sequência)
+- [ ] Atualizar as skills `/lcr:feature`/`/lcr:bug`/`/lcr:modulo` para invocarem os workflows (elas viram o "front-end" da triagem; o workflow executa a sequência)
 - [ ] Atualizar manual (seções 2 e 7), SETUP.md e este roadmap; registrar a mudança como ADR (ex.: ADR-00X "Orquestração via Spec Kit Workflows")
 - [ ] Validação: uma feature Trilha 2 real de ponta a ponta via workflow, com os mesmos artefatos e gates do processo manual
 

@@ -31,6 +31,7 @@ if [ ! -d "$TARGET/.git" ]; then
 fi
 
 # O que o kit leva para um projeto existente.
+# As skills lcr:* NÃO são copiadas: vêm do plugin `lcr` (marketplace do kit), instalado pelo setup.sh.
 # NÃO vão: README.md, SETUP.md, ONBOARDING.md (documentos do template corporativo)
 # e este próprio adopt.sh.
 MANIFEST=(
@@ -40,6 +41,7 @@ MANIFEST=(
   "docs/adr/ADR-000-template.md"
   "docs/adr/ADR-001-adotar-agentic-development.md"
   "docs/product/README.md"
+  "docs/mcp-painel.md"
   "templates/constitution-seed.md"
   "templates/spec-template.md"
   "templates/mini-spec.md"
@@ -47,9 +49,6 @@ MANIFEST=(
   "templates/clarification.md"
   "scripts/validate-structure.sh"
   "scripts/new-feature.sh"
-  ".claude/skills/feature/SKILL.md"
-  ".claude/skills/bug/SKILL.md"
-  ".claude/skills/modulo/SKILL.md"
   ".github/PULL_REQUEST_TEMPLATE.md"
   ".github/ISSUE_TEMPLATE/demanda.md"
   ".github/workflows/validate-structure.yml"

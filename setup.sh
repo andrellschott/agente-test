@@ -9,12 +9,15 @@
 # Idempotente: pode rodar de novo sem estragar nada. Detecta sozinho o modo:
 #
 #   MODO ADOÇÃO  (repo ainda sem o kit — quem adota o processo, 1x por projeto)
-#     1. Instala o que faltar: uv, Claude Code, Spec Kit (specify) e o plugin Superpowers
+#     1. Instala o que faltar: uv, Claude Code, Spec Kit (specify), o plugin Superpowers e o
+#        plugin `lcr` (comandos lcr:bug, lcr:feature, lcr:modulo, lcr:config-validate, lcr:painel)
+#        via marketplace do kit (atualização: claude plugin marketplace update)
 #     2. Cria a branch `adota-agentic` (se você estiver em main/master)
 #     3. Roda `specify init` e copia o kit para o projeto SEM sobrescrever arquivos
 #     4. Faz merge automático do CLAUDE.md existente (acrescenta o bloco do kit)
 #     5. Instala a constitution e já preenche o que dá para detectar (stack)
-#     6. Cria o .mcp.json versionado (sem credenciais) com os MCPs escolhidos
+#     6. Cria o .mcp.json versionado (sem credenciais) e o .claude/settings.json do projeto
+#        (declara o marketplace e os plugins para o time herdar). Tokens: painel /lcr:painel
 #     7. Roda a validação e lista, ao final, só o que depende de decisão humana
 #
 #   MODO DEV     (repo já adotado — dev novo entrando no time)
@@ -24,7 +27,8 @@
 # Nunca faz commit, push, merge nem sobrescreve arquivo existente.
 #
 # Opções:
-#   --mcp <lista>     MCPs do .mcp.json, separados por vírgula (padrão: github)
+#   --mcp <lista>     MCPs do .mcp.json, separados por vírgula
+#                     (padrão: github,azure-devops,newrelic,sqlserver,postgres)
 #   --no-mcp          não cria/confere o .mcp.json
 #   --skip-tools      não instala ferramentas (só estrutura do projeto)
 #   --no-branch       não cria a branch de adoção
@@ -32,8 +36,11 @@
 #   --kit-dir <dir>   usa um kit local em vez de clonar
 #   -h, --help        mostra esta ajuda
 # Variáveis: AGENTIC_KIT_REPO, AGENTIC_KIT_REF, AGENTIC_KIT_DIR,
+#            AGENTIC_MARKETPLACE (origem do marketplace: owner/repo, URL git ou caminho local;
+#                                 padrão andrellschott/agente-test — migrar p/ a org = trocar aqui),
+#            AGENTIC_MARKETPLACE_NAME (padrão lucere-agentic),
 #            SPECKIT_REF (fixa a versão do Spec Kit, ex.: v0.4.0)
-# Catálogo de MCPs: github. (Para incluir outro, acrescente um case em mcp_entry.)
+# Catálogo de MCPs: plugins/lcr/skills/painel/catalog.json (fonte única, sem credenciais).
 
 set -euo pipefail
 
@@ -44,12 +51,14 @@ SPECKIT_REF="${SPECKIT_REF:-}"
 SKIP_TOOLS=0
 NO_BRANCH=0
 NO_MCP=0
-MCPS="${AGENTIC_MCPS:-github}"
+MCPS="${AGENTIC_MCPS:-github,azure-devops,newrelic,sqlserver,postgres}"
+MARKETPLACE_SRC="${AGENTIC_MARKETPLACE:-andrellschott/agente-test}"
+MARKETPLACE_NAME="${AGENTIC_MARKETPLACE_NAME:-lucere-agentic}"
 TARGET=""
 
 while [ $# -gt 0 ]; do
   case "$1" in
-    --mcp)        MCPS="${2:?--mcp exige uma lista (ex.: github)}"; shift ;;
+    --mcp)        MCPS="${2:?--mcp exige uma lista (ex.: github,postgres)}"; shift ;;
     --no-mcp)     NO_MCP=1 ;;
     --skip-tools) SKIP_TOOLS=1 ;;
     --no-branch)  NO_BRANCH=1 ;;
@@ -84,51 +93,63 @@ run_ps() { powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$1"; }
 # with_timeout <segundos> <comando...>: usa `timeout` quando existe (macOS puro não tem)
 with_timeout() { local s="$1"; shift; if have timeout; then timeout "$s" "$@"; else "$@"; fi; }
 
-# ---------- catálogo de MCPs ----------
-# Cada entrada é um trecho JSON do .mcp.json. NUNCA coloque credenciais aqui:
-# use ${VARIAVEL} e cada dev define a variável no próprio ambiente.
-mcp_entry() {
-  case "$1" in
-    github) cat <<'EOF'
-    "github": {
-      "type": "http",
-      "url": "https://api.githubcopilot.com/mcp/",
-      "headers": { "Authorization": "Bearer ${GITHUB_PERSONAL_ACCESS_TOKEN}" }
-    }
-EOF
-    ;;
-    *) return 1 ;;
-  esac
+# ---------- Python (para o catálogo de MCPs e o painel) ----------
+# uv vem primeiro: já é pré-requisito do kit e provisiona o Python (no Windows `python` costuma ser um atalho da Store).
+PYRUN=()
+resolve_py() {
+  [ ${#PYRUN[@]} -gt 0 ] && return 0
+  if have uv; then PYRUN=(uv run --no-project python)
+  elif python3 -c '' >/dev/null 2>&1; then PYRUN=(python3)
+  elif python -c '' >/dev/null 2>&1; then PYRUN=(python)
+  else return 1; fi
 }
+# caminho entendido pelo Python nativo (no Git Bash do Windows: C:/...)
+native_path() { if have cygpath; then cygpath -m "$1"; else printf '%s' "$1"; fi; }
 
+# ---------- MCPs ----------
+# O catálogo (plugins/lcr/skills/painel/catalog.json) é a fonte única. NUNCA coloque credenciais nele:
+# só ${VARIAVEL}; os valores são digitados no painel (/lcr:painel) e ficam no settings.json do usuário.
 setup_mcp() {
   if [ "$NO_MCP" -eq 1 ]; then info "--no-mcp: pulando MCPs"; return 0; fi
-  local names="" body="" n e
-  for n in $(echo "$MCPS" | tr ',' ' '); do
-    if e="$(mcp_entry "$n")"; then
-      names="$names $n"
-      body="${body:+$body,
-}$e"
-    else
-      warn "MCP '$n' não existe no catálogo (disponíveis: github)"
-    fi
-  done
-  [ -n "$body" ] || return 0
   if [ -f .mcp.json ]; then
-    for n in $names; do
-      if grep -q "\"$n\"" .mcp.json; then ok ".mcp.json já configura '$n'"
-      else pend "Adicionar o MCP '$n' ao .mcp.json existente (modelo no catálogo do setup.sh, função mcp_entry)."; fi
-    done
+    ok ".mcp.json já existe (não alterado)"
+  elif [ "$ADOPTED" -eq 1 ] || [ -z "${KIT_DIR:-}" ]; then
+    pend "Este repo não tem .mcp.json: peça ao tech lead (ou rode setup.sh em modo adoção) para criá-lo."
   else
-    printf '{\n  "mcpServers": {\n%s\n  }\n}\n' "$body" > .mcp.json
-    ok ".mcp.json criado com:$names (versionado, sem credenciais)"
+    local panel="$KIT_DIR/plugins/lcr/skills/painel/lcr_panel.py"
+    if [ -f "$panel" ] && resolve_py; then
+      local win=""; [ "$IS_WINDOWS" -eq 1 ] && win="--windows"
+      if "${PYRUN[@]}" -I "$(native_path "$panel")" mcp-json --mcps "$MCPS" $win > .mcp.json.tmp 2>.mcp.err \
+         && grep -q '"mcpServers"' .mcp.json.tmp; then
+        mv .mcp.json.tmp .mcp.json
+        ok ".mcp.json criado (versionado, sem credenciais) com: $MCPS"
+        [ -s .mcp.err ] && sed 's/^/  ⚠️  /' .mcp.err
+        [ "$IS_WINDOWS" -eq 1 ] && info "gerado para Windows (cmd /c npx). Se o time mistura Windows e macOS/Linux, gere o .mcp.json com o OS da maioria e ajuste o 'command' dos MCPs npx."
+      else
+        rm -f .mcp.json.tmp; warn "não consegui gerar o .mcp.json"; pend "Gerar o .mcp.json: copie as entradas de plugins/lcr/skills/painel/catalog.json (campo \"server\")."
+      fi
+      rm -f .mcp.err
+    else
+      warn "catálogo ou Python indisponível — .mcp.json não gerado"
+      pend "Gerar o .mcp.json a partir de plugins/lcr/skills/painel/catalog.json (precisa de uv/python)."
+    fi
   fi
-  case " $names " in
-    *" github "*)
-      if [ -z "${GITHUB_PERSONAL_ACCESS_TOKEN:-}" ]; then
-        pend "MCP do GitHub: crie um token pessoal (fine-grained, só os repos necessários), defina GITHUB_PERSONAL_ACCESS_TOKEN no seu ambiente e, ao abrir o claude, aprove o servidor 'github'."
-      fi ;;
-  esac
+  pend "MCPs: dentro do claude rode /lcr:painel e preencha os tokens na aba MCPs (ficam no SEU settings.json, nunca no repo); reinicie o claude e aprove os servidores. New Relic usa login OAuth: /mcp → newrelic."
+}
+
+# .claude/settings.json do projeto: declara marketplace + plugins para o time herdar (sem segredos)
+setup_project_settings() {
+  local panel="${KIT_DIR:+$KIT_DIR/plugins/lcr/skills/painel/lcr_panel.py}"
+  if [ -n "$panel" ] && [ -f "$panel" ] && resolve_py; then
+    if "${PYRUN[@]}" -I "$(native_path "$panel")" project-settings --dir "$(native_path "$PWD")" --repo "$MARKETPLACE_SRC" --marketplace "$MARKETPLACE_NAME" >/dev/null 2>&1; then
+      ok ".claude/settings.json: marketplace '$MARKETPLACE_NAME' e plugins lcr + superpowers declarados"
+    else
+      warn ".claude/settings.json existente e inválido"
+      pend "Declarar em .claude/settings.json o marketplace '$MARKETPLACE_NAME' (extraKnownMarketplaces) e enabledPlugins lcr@$MARKETPLACE_NAME."
+    fi
+  else
+    pend "Criar .claude/settings.json declarando o marketplace '$MARKETPLACE_NAME' e enabledPlugins lcr@$MARKETPLACE_NAME (ver SETUP.md)."
+  fi
 }
 
 # ---------- validação + resumo ----------
@@ -140,7 +161,7 @@ finish() {
   echo "$VAL" | grep -E "❌|⚠️|Resultado|ESTRUTURA" | sed 's/^/  /'
 
   printf '\n\033[1m== Pronto ==\033[0m\n'
-  if [ "$VAL_RC" -eq 0 ]; then ok "ESTRUTURA OK — nada mais bloqueia o uso de /feature, /bug e /modulo"
+  if [ "$VAL_RC" -eq 0 ]; then ok "ESTRUTURA OK — nada mais bloqueia o uso de /lcr:feature, /lcr:bug e /lcr:modulo"
   elif [ "$ADOPTED" -eq 1 ]; then warn "a validação reprova neste repo: avise o tech lead antes de começar."
   else info "validação ainda reprova: é esperado até você fechar os itens abaixo."; fi
 
@@ -164,9 +185,12 @@ EOF
   cat <<'EOF'
 
 == Primeiros passos no dia a dia (dentro do `claude`) ==
-  /bug "descrição + como reproduzir"   bug ou ajuste pequeno (reproduz com teste antes de corrigir)
-  /feature "descrição"                 feature: propõe a trilha e para nos gates humanos
-  /modulo "nome e objetivo"            módulo inteiro: só decompõe, não implementa
+  /lcr:bug "descrição + como reproduzir"   bug ou ajuste pequeno (reproduz com teste antes de corrigir)
+  /lcr:feature "descrição"                 feature: propõe a trilha e para nos gates humanos
+  /lcr:modulo "nome e objetivo"            módulo inteiro: só decompõe, não implementa
+  /lcr:config-validate                     valida a estrutura e explica os erros
+  /lcr:painel                              painel local para configurar os MCPs (tokens fora do repo)
+Atualizar o kit: claude plugin marketplace update ; claude plugin update lcr  (ou aba Installed do /plugin)
 Novo no time? Siga o ONBOARDING.md (exercícios guiados com a feature-exemplo).
 EOF
 }
@@ -184,7 +208,7 @@ ok "projeto alvo: $TARGET"
 # Modo automático: repo que já tem o kit instalado = dev novo entrando (modo dev)
 ADOPTED=0
 if [ -f "$TARGET/CLAUDE.md" ] && grep -q "agentic-manual" "$TARGET/CLAUDE.md" \
-   && [ -f "$TARGET/.specify/memory/constitution.md" ] && [ -d "$TARGET/.claude/skills/feature" ]; then
+   && [ -f "$TARGET/.specify/memory/constitution.md" ] && grep -qs '"lcr@' "$TARGET/.claude/settings.json"; then
   ADOPTED=1
   ok "repo já adotado → MODO DEV (só ferramentas, MCP e onboarding)"
 else
@@ -235,6 +259,16 @@ else
     else
       warn "não consegui instalar o plugin superpowers automaticamente"
       pend "Dentro do claude, rodar: /plugin install superpowers@claude-plugins-official"
+    fi
+    # Plugin lcr (comandos lcr:*), via marketplace do kit. Idempotente; em reexecução atualiza o catálogo.
+    if claude plugin list 2>/dev/null | grep -q "lcr@$MARKETPLACE_NAME"; then
+      claude plugin marketplace update "$MARKETPLACE_NAME" >/dev/null 2>&1 || true
+      claude plugin update "lcr@$MARKETPLACE_NAME" >/dev/null 2>&1 || true
+      ok "plugin lcr já instalado (marketplace atualizado)"
+    elif { claude plugin marketplace add "$MARKETPLACE_SRC" >/dev/null 2>&1 || true; }          && claude plugin install "lcr@$MARKETPLACE_NAME" >/dev/null 2>&1; then ok "plugin lcr instalado (marketplace $MARKETPLACE_NAME)"
+    else
+      warn "não consegui instalar o plugin lcr automaticamente"
+      pend "Dentro do claude: /plugin → Marketplaces → + Add marketplace → $MARKETPLACE_SRC; depois Discover → lcr → Install. (ou: claude plugin marketplace add $MARKETPLACE_SRC && claude plugin install lcr@$MARKETPLACE_NAME)"
     fi
     if ! claude auth status >/dev/null 2>&1; then
       pend "Rodar 'claude' uma vez e fazer login com a conta corporativa (não dá para automatizar)."
@@ -390,7 +424,8 @@ fi
 pend "Registrar em docs/adr/ as 3–5 decisões estruturais que já existem (template: docs/adr/ADR-000-template.md) e preencher decisores/data do ADR-001."
 
 # ---------- 6. MCPs ----------
-step "6/7 MCPs"
+step "6/7 MCPs e plugins do projeto"
+setup_project_settings
 setup_mcp
 
 # ---------- 7. validação e resumo ----------
