@@ -193,6 +193,14 @@ def read_project_mcp(project):
         return json.load(f)
 
 
+def platform_server(server, windows=None):
+    """No Windows o Claude Code exige o wrapper `cmd /c` para servidores iniciados por npx."""
+    srv = json.loads(json.dumps(server))
+    if (os.name == "nt" if windows is None else windows) and srv.get("command") == "npx":
+        srv = dict(srv, command="cmd", args=["/c", "npx"] + srv["args"])
+    return srv
+
+
 def enable_in_project(project, mcp):
     p = project_mcp_path(project)
     try:
@@ -202,7 +210,7 @@ def enable_in_project(project, mcp):
     servers = data.setdefault("mcpServers", {})
     if mcp["id"] in servers:
         return False
-    servers[mcp["id"]] = mcp["server"]
+    servers[mcp["id"]] = platform_server(mcp["server"])
     with open(p, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2, ensure_ascii=False)
         f.write("\n")
@@ -538,11 +546,7 @@ def cmd_mcp_json(args):
     out, bad = {}, []
     for n in [x.strip() for x in args.mcps.split(",") if x.strip()]:
         if n in by_id:
-            srv = json.loads(json.dumps(by_id[n]["server"]))
-            if os.name == "nt" or args.windows:
-                if srv.get("command") == "npx":
-                    srv = dict(srv, command="cmd", args=["/c", "npx"] + srv["args"])
-            out[n] = srv
+            out[n] = platform_server(by_id[n]["server"], True if args.windows else None)
         else:
             bad.append(n)
     for n in bad:

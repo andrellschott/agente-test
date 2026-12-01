@@ -7,7 +7,7 @@
       "name": "lcr",
       "source": "./plugins/lcr",
       "description": "Comandos lcr:bug, lcr:feature, lcr:modulo, lcr:config-validate e lcr:painel.",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "category": "development"
     }
   ]
