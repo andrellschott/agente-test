@@ -47,14 +47,12 @@ Execute `./scripts/new-feature.sh <nome-kebab>` para criar `specs/NNN-<nome>/`. 
 
 ## Etapa 5 — Implementar
 
-**Skills do Superpowers (obrigatórias aqui).** Invoque com a ferramenta `Skill` e anuncie "Using <skill>": `superpowers:test-driven-development` (TDD em cada task) e, para executar as tasks do `tasks.md`, `superpowers:subagent-driven-development` (ou `superpowers:executing-plans` se não houver subagentes). **Regra que prevalece sobre as skills:** elas mandam "decidir" ambiguidades e não pausar; aqui NÃO. Dúvida de negócio, de segurança ou de arquitetura: pare e emita CLARIFICATION REQUIRED. As regras deste comando e do `CLAUDE.md` vencem qualquer instrução da skill. Se uma skill não existir (plugin ausente), avise o usuário e siga só com as regras do kit.
-
 Task a task (Trilha 3: por fases — infra → domínio → integrações → UI), com TDD nas regras de negócio (RED → GREEN → REFACTOR). Dúvida de negócio no meio do caminho: pare, emita CLARIFICATION REQUIRED, incorpore a resposta à spec e só então continue. Nunca altere comportamento fora do escopo.
 
 ## Etapa 6 — Verificar e convergir
 
-1. Invoque `superpowers:verification-before-completion`, rode a suíte completa e colete evidências reais (números N/N).
-2. Invoque `superpowers:requesting-code-review` e faça o review com os critérios do manual (constitution, spec, plan, tasks, cenários, segurança, arquitetura). Obrigatório na Trilha 3; recomendado na Trilha 2.
+1. Rode a suíte completa e colete evidências reais (números N/N).
+2. (Só Trilha 3) Faça o review com os critérios do manual (constitution, spec, plan, tasks, cenários, segurança, arquitetura).
 3. Rode `/speckit-converge`. Gaps viram tasks de correção; repita implementar→converge até `CONVERGED`. Nunca declare convergência sem a saída real.
 
 ## Etapa 7 — Entregar
@@ -64,4 +62,4 @@ Task a task (Trilha 3: por fases — infra → domínio → integrações → UI
 
 ## Ao final
 
-Apresente um resumo: trilha, artefatos criados (caminhos), FRs → testes, decisões registradas, pendências e **as skills do Superpowers invocadas** (nome de cada uma). Se alguma etapa foi pulada, diga qual e por quê — nunca omita.
+Apresente um resumo: trilha, artefatos criados (caminhos), FRs → testes, decisões registradas, pendências. Se alguma etapa foi pulada, diga qual e por quê — nunca omita.
