@@ -368,7 +368,7 @@ main{flex:1;padding:24px;max-width:1100px}h2{margin:0 0 6px}.mut{color:var(--mut
 dialog{border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--fg);padding:0;width:min(560px,calc(100vw - 32px))}dialog::backdrop{background:#0009}
 .dh{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--bd)}.dh strong{flex:1;font-size:16px}.x{background:none;border:0;color:var(--mut);font-size:20px;cursor:pointer;line-height:1}
 .db{padding:4px 18px 18px;max-height:70vh;overflow:auto}
-label{display:block;font-size:12px;color:var(--mut);margin:12px 0 3px}input{width:100%;padding:8px 10px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--fg);font:inherit}
+label{display:block;font-size:12px;color:var(--mut);margin:12px 0 3px}input.sec{-webkit-text-security:disc;text-security:disc}input{width:100%;padding:8px 10px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--fg);font:inherit}
 button.b{background:var(--pri);color:#fff;border:0;border-radius:6px;padding:7px 14px;font:inherit;cursor:pointer}button.s{background:none;color:var(--fg);border:1px solid var(--bd)}
 .msg{margin-top:10px;font-size:13px}.msg.ok{color:var(--ok)}.msg.no{color:var(--bad)}small{color:var(--mut)}
 @media(max-width:640px){body{flex-direction:column}nav{width:auto;flex-direction:row;align-items:center;padding:8px}nav h1{margin:0 12px}nav .item{display:none}nav .end{margin:0 0 0 auto}main{padding:16px}}
@@ -388,7 +388,7 @@ async function render(keep,note){try{S=await api('/api/state')}catch(e){M.replac
  if(keep&&D.open)openMcp(keep,note)}
 function openMcp(id,note){const m=S.mcps.find(x=>x.id===id);const inputs={};const res=$('div',{class:'msg'});
  const body=$('div',{class:'db'},$('p',{class:'mut'},m.description));if(m.note)body.append($('p',{},m.note));
- for(const v of m.vars){const i=$('input',{type:v.secret?'password':'text',autocomplete:v.secret?'new-password':'off',spellcheck:'false',placeholder:v.is_set&&(v.secret||!('value' in v))?'•••••••• (já configurado — deixe vazio para manter)':(v.placeholder||v.default||'')});
+ for(const v of m.vars){const i=$('input',{type:'text',class:v.secret?'sec':'',name:'lcr-'+Math.random().toString(36).slice(2),autocomplete:'off','data-lpignore':'true','data-1p-ignore':'true','data-form-type':'other',spellcheck:'false',placeholder:v.is_set&&(v.secret||!('value' in v))?'•••••••• (já configurado — deixe vazio para manter)':(v.placeholder||v.default||'')});
   if(!v.secret&&'value' in v)i.value=v.value;inputs[v.name]=i;
   body.append($('label',{},v.label+(v.required?' *':'')+(v.source==='ambiente'?'  (vem do ambiente do sistema)':'')),i);if(v.help)body.append($('small',{},v.help))}
  const act=$('div',{class:'row',style:'margin-top:16px'});
