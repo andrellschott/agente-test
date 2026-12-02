@@ -12,7 +12,7 @@ Fonte única: `plugins/lcr/skills/painel/catalog.json` (sem credenciais). O `set
 | `azure-devops` | local `npx @azure-devops/mcp@2.11.1 <org> --authentication pat` (Node 20+) | PAT; o servidor exige `PERSONAL_ACCESS_TOKEN` = base64(`<qualquer>:<PAT>`), o painel faz a codificação | Painel: organização + PAT (escopos Code e Work Items em leitura) |
 | `newrelic` | HTTP remoto (`mcp.newrelic.com/mcp/`; EU/JP via `LCR_NEWRELIC_URL`) | **OAuth** (a doc atual do New Relic orienta só OAuth no Claude Code; API key "não funciona como descrito") | Sem token: no claude `/mcp` → `newrelic` → login no navegador |
 | `sqlserver` | local `npx @connorbritain/mssql-mcp-server@0.7.0` com `READONLY=true` | login SQL (`SQL_AUTH_MODE=sql`) | Painel: servidor, banco, usuário, senha. **Use um login com só SELECT (`db_datareader`)**: o `READONLY` do servidor é uma camada, a permissão no banco é a garantia (constitution, regra 11) |
-| `postgres` | local `uvx postgres-mcp==0.3.0 --access-mode=restricted` | URI com senha (`DATABASE_URI`) | Painel: string de conexão; usuário do banco só com SELECT |
+| `postgres` | local `uvx --python 3.12 --overrides scripts/postgres-mcp-overrides.txt postgres-mcp==0.3.0 --access-mode=restricted` | URI com senha (`DATABASE_URI`) | Painel: string de conexão; usuário do banco só com SELECT. O arquivo `scripts/postgres-mcp-overrides.txt` é copiado para o projeto pelo `setup.sh` e pelo botão "Adicionar ao .mcp.json": sem ele o pacote não instala (a `pglast==7.2.0` que ele fixa saiu do PyPI). No Windows use `127.0.0.1` em vez de `localhost` na string de conexão se o banco só escutar em IPv4 |
 
 ## Onde os tokens ficam
 

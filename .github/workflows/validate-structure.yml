@@ -14,7 +14,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Validar estrutura agentic
-        # No repositório-template use: ./scripts/validate-structure.sh kit
+        # Detecta o modo: o repositório do kit (tem .claude-plugin/marketplace.json) valida em modo "kit";
+        # projetos que adotaram o kit validam em modo "project".
         run: |
           chmod +x scripts/validate-structure.sh
-          ./scripts/validate-structure.sh
+          if [ -f .claude-plugin/marketplace.json ]; then
+            ./scripts/validate-structure.sh kit
+          else
+            ./scripts/validate-structure.sh
+          fi
