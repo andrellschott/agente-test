@@ -1,7 +1,7 @@
 {
   "name": "lcr",
   "description": "Processo agentic da Lucere: comandos lcr:bug, lcr:feature, lcr:modulo, lcr:config-validate e lcr:painel (configuração de MCPs).",
-  "version": "0.3.0",
+  "version": "0.3.3",
   "author": { "name": "Lucere" },
   "license": "UNLICENSED"
 }
