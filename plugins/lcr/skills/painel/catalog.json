@@ -113,9 +113,10 @@
       "kind": "stdio",
       "server": {
         "command": "uvx",
-        "args": ["postgres-mcp==0.3.0", "--access-mode=restricted"],
+        "args": ["--python", "3.12", "--overrides", "scripts/postgres-mcp-overrides.txt", "postgres-mcp==0.3.0", "--access-mode=restricted"],
         "env": { "DATABASE_URI": "${LCR_POSTGRES_URI}" }
       },
+      "files": { "scripts/postgres-mcp-overrides.txt": "postgres-mcp-overrides.txt" },
       "vars": [
         {
           "name": "LCR_POSTGRES_URI",

@@ -1,0 +1,6 @@
+# Correcao para postgres-mcp==0.3.0 (MCP "postgres" do .mcp.json), usada via `uvx --overrides`.
+# - a pglast==7.2.0 que ele exige foi removida do PyPI (sem isso o pacote nao instala);
+# - o mcp 2.x renomeou o FastMCP que ele importa.
+# Copiado para scripts/ do projeto pelo setup.sh e pelo painel (/lcr:painel). Nao edite a copia do projeto.
+pglast==7.25
+mcp<2

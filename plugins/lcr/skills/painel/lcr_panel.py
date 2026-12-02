@@ -201,12 +201,29 @@ def platform_server(server, windows=None):
     return srv
 
 
+def install_files(project, mcp):
+    """Copia para o projeto os arquivos de apoio do MCP (campo "files" do catalogo: destino -> arquivo do plugin).
+    Nao sobrescreve arquivo existente. Devolve os destinos criados."""
+    created = []
+    for dest, src in (mcp.get("files") or {}).items():
+        target = os.path.normpath(os.path.join(project, dest))
+        if not target.startswith(os.path.normpath(project) + os.sep):
+            raise ValueError("destino invalido no catalogo: %s" % dest)
+        if os.path.exists(target):
+            continue
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        shutil.copyfile(os.path.join(HERE, src), target)
+        created.append(dest)
+    return created
+
+
 def enable_in_project(project, mcp):
     p = project_mcp_path(project)
     try:
         data = read_project_mcp(project)
     except ValueError:
         raise ValueError(".mcp.json do projeto nao e um JSON valido; corrija antes.")
+    install_files(project, mcp)
     servers = data.setdefault("mcpServers", {})
     if mcp["id"] in servers:
         return False
@@ -547,6 +564,9 @@ def cmd_mcp_json(args):
     for n in [x.strip() for x in args.mcps.split(",") if x.strip()]:
         if n in by_id:
             out[n] = platform_server(by_id[n]["server"], True if args.windows else None)
+            if args.files_dir:
+                for dest in install_files(args.files_dir, by_id[n]):
+                    print("arquivo de apoio criado: %s" % dest, file=sys.stderr)
         else:
             bad.append(n)
     for n in bad:
@@ -640,6 +660,7 @@ def main():
     a = sub.add_parser("mcp-json")
     a.add_argument("--mcps", required=True)
     a.add_argument("--windows", action="store_true", help="forca o wrapper cmd /c npx")
+    a.add_argument("--files-dir", help="projeto onde copiar os arquivos de apoio dos MCPs (campo files do catalogo)")
     sub.add_parser("mcp-ids")
     c = sub.add_parser("auto", help="uso do hook SessionStart")
     c.add_argument("--project", dest="project", default=os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd())

@@ -119,7 +119,7 @@ setup_mcp() {
     local panel="$KIT_DIR/plugins/lcr/skills/painel/lcr_panel.py"
     if [ -f "$panel" ] && resolve_py; then
       local win=""; [ "$IS_WINDOWS" -eq 1 ] && win="--windows"
-      if "${PYRUN[@]}" -I "$(native_path "$panel")" mcp-json --mcps "$MCPS" $win > .mcp.json.tmp 2>.mcp.err \
+      if "${PYRUN[@]}" -I "$(native_path "$panel")" mcp-json --mcps "$MCPS" $win --files-dir "$(native_path "$PWD")" > .mcp.json.tmp 2>.mcp.err \
          && grep -q '"mcpServers"' .mcp.json.tmp; then
         mv .mcp.json.tmp .mcp.json
         ok ".mcp.json criado (versionado, sem credenciais) com: $MCPS"
