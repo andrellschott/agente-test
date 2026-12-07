@@ -4,7 +4,7 @@
     {
       "id": "github",
       "title": "GitHub",
-      "description": "Repositorios, issues e PRs do GitHub (servidor remoto oficial).",
+      "description": "Deixa o Claude ler repositórios, issues e pull requests do GitHub.",
       "kind": "http",
       "server": {
         "type": "http",
@@ -18,7 +18,7 @@
           "secret": true,
           "required": true,
           "placeholder": "github_pat_...",
-          "help": "Crie um token fine-grained em GitHub > Settings > Developer settings, so com os repositorios necessarios."
+          "help": "Crie em GitHub › Settings › Developer settings › Fine-grained tokens, liberando só os repositórios que o time usa."
         }
       ],
       "test": { "type": "http-get", "url": "https://api.github.com/user", "auth_header": "Authorization", "auth_prefix": "Bearer ", "var": "GITHUB_PERSONAL_ACCESS_TOKEN" }
@@ -26,7 +26,7 @@
     {
       "id": "azure-devops",
       "title": "Azure DevOps",
-      "description": "Codigo, work items (cards), boards e pipelines. Servidor local @azure-devops/mcp (Node 20+), autenticacao por PAT.",
+      "description": "Deixa o Claude ler código, cards (work items), boards e pipelines do Azure DevOps. Precisa do Node 20+ instalado.",
       "kind": "stdio",
       "server": {
         "command": "npx",
@@ -36,10 +36,10 @@
       "vars": [
         {
           "name": "AZDO_ORG",
-          "label": "Organizacao",
+          "label": "Organização",
           "secret": false,
           "required": true,
-          "placeholder": "minha-org (de dev.azure.com/minha-org)"
+          "placeholder": "ex.: minha-empresa (de dev.azure.com/minha-empresa)"
         },
         {
           "name": "AZDO_PAT_B64",
@@ -47,8 +47,8 @@
           "secret": true,
           "required": true,
           "encode": "azdo-pat",
-          "placeholder": "cole o PAT (o painel codifica no formato exigido)",
-          "help": "Azure DevOps > User settings > Personal access tokens. Escopos minimos: Code (Read), Work Items (Read). O painel grava o valor em base64 de 'lcr:<PAT>', formato exigido pelo servidor."
+          "placeholder": "cole aqui o token (PAT)",
+          "help": "Crie em Azure DevOps › User settings › Personal access tokens, com permissão de leitura em Code e Work Items. Cole o token como está: o painel converte para o formato certo."
         }
       ],
       "test": { "type": "tcp", "host": "dev.azure.com", "port": 443 }
@@ -56,7 +56,7 @@
     {
       "id": "newrelic",
       "title": "New Relic",
-      "description": "Observabilidade (servidor remoto oficial). Autenticacao por OAuth: sem token para guardar.",
+      "description": "Deixa o Claude consultar logs, erros e métricas do New Relic. O login é feito pelo navegador, sem token.",
       "kind": "http",
       "server": {
         "type": "http",
@@ -65,22 +65,22 @@
       "vars": [
         {
           "name": "LCR_NEWRELIC_URL",
-          "label": "URL do servidor (regiao)",
+          "label": "Região do servidor (opcional)",
           "secret": false,
           "required": false,
           "default": "https://mcp.newrelic.com/mcp/",
-          "placeholder": "EU: https://mcp.eu.newrelic.com/mcp/",
-          "help": "Padrao: EUA. EU: https://mcp.eu.newrelic.com/mcp/ — JP: https://mcp.jp.newrelic.com/mcp/."
+          "placeholder": "deixe em branco para EUA",
+          "help": "Só mude se sua conta não for dos EUA. Europa: https://mcp.eu.newrelic.com/mcp/ · Japão: https://mcp.jp.newrelic.com/mcp/"
         }
       ],
       "oauth": true,
-      "note": "Sem token: dentro do claude rode /mcp, selecione 'newrelic' e conclua o login no navegador (a doc do New Relic orienta usar so OAuth com Claude Code).",
+      "note": "Não precisa de token. No Claude, digite /mcp, escolha newrelic e faça o login na janela do navegador que abrir.",
       "test": { "type": "tcp", "host": "mcp.newrelic.com", "port": 443 }
     },
     {
       "id": "sqlserver",
       "title": "SQL Server (somente leitura)",
-      "description": "Consultas ao SQL Server via @connorbritain/mssql-mcp-server com READONLY=true. Use um login SQL que so tenha SELECT (db_datareader): essa e a garantia real.",
+      "description": "Deixa o Claude consultar o banco SQL Server, só para leitura. Use um usuário do banco que só tenha permissão de leitura (db_datareader).",
       "kind": "stdio",
       "server": {
         "command": "npx",
@@ -97,19 +97,19 @@
         }
       },
       "vars": [
-        { "name": "LCR_MSSQL_SERVER", "label": "Servidor", "secret": false, "required": true, "placeholder": "host ou IP" },
+        { "name": "LCR_MSSQL_SERVER", "label": "Servidor", "secret": false, "required": true, "placeholder": "endereço ou IP do servidor" },
         { "name": "LCR_MSSQL_PORT", "label": "Porta", "secret": false, "required": false, "default": "1433" },
-        { "name": "LCR_MSSQL_DATABASE", "label": "Banco", "secret": false, "required": true },
-        { "name": "LCR_MSSQL_USER", "label": "Usuario (so SELECT)", "secret": false, "required": true },
+        { "name": "LCR_MSSQL_DATABASE", "label": "Nome do banco", "secret": false, "required": true },
+        { "name": "LCR_MSSQL_USER", "label": "Usuário (só leitura)", "secret": false, "required": true },
         { "name": "LCR_MSSQL_PASSWORD", "label": "Senha", "secret": true, "required": true },
-        { "name": "LCR_MSSQL_TRUST_CERT", "label": "Confiar no certificado (true/false)", "secret": false, "required": false, "default": "false", "help": "true so para ambientes de desenvolvimento com certificado autoassinado." }
+        { "name": "LCR_MSSQL_TRUST_CERT", "label": "Aceitar certificado autoassinado? (true/false)", "secret": false, "required": false, "default": "false", "help": "Use true só em ambiente de desenvolvimento. Em produção, deixe false." }
       ],
       "test": { "type": "tcp", "host_var": "LCR_MSSQL_SERVER", "port_var": "LCR_MSSQL_PORT", "port_default": 1433 }
     },
     {
       "id": "postgres",
       "title": "PostgreSQL (somente leitura)",
-      "description": "Consultas ao PostgreSQL via postgres-mcp em modo restrito (somente leitura). Use um usuario do banco so com SELECT.",
+      "description": "Deixa o Claude consultar o banco PostgreSQL, só para leitura. Use um usuário do banco que só tenha permissão de leitura.",
       "kind": "stdio",
       "server": {
         "command": "uvx",
@@ -120,11 +120,11 @@
       "vars": [
         {
           "name": "LCR_POSTGRES_URI",
-          "label": "String de conexao",
+          "label": "String de conexão",
           "secret": true,
           "required": true,
           "placeholder": "postgresql://usuario:senha@host:5432/banco",
-          "help": "Contem a senha, por isso e tratada como segredo."
+          "help": "Inclui a senha, por isso fica escondida e guardada como segredo."
         }
       ],
       "test": { "type": "tcp", "uri_var": "LCR_POSTGRES_URI", "port_default": 5432 }
